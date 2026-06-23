@@ -1,3 +1,4 @@
+use bevy::asset::AssetMut;
 use bevy::mesh::{Mesh, MeshVertexAttribute, VertexAttributeValues};
 
 /// Determines what kind of data each field in [`MeshExport`] carry.
@@ -45,7 +46,7 @@ pub enum MeshExport {
 }
 
 impl MeshExport {
-    pub fn init_cache(&self, mesh: &mut Mesh) -> Vec<MeshExportCache> {
+    pub fn init_cache(&self, mesh: &mut AssetMut<Mesh>) -> Vec<MeshExportCache> {
         macro_rules! reuse {
             ($attr: expr, $data: ident) => {
                 if let Some(VertexAttributeValues::$data(mut data)) = mesh.remove_attribute($attr) {

@@ -1,3 +1,4 @@
+use std::ops::{Deref, DerefMut};
 use crate::{styling::GlyphEntry, TextAtlas};
 use bevy::{
     image::Image,
@@ -49,14 +50,17 @@ impl PathEncoder {
     ///
     /// * `scale`: the value multiplied to the original glyph of size `units_per_em` (usually 1000 or so),
     ///   so size * scale_factor / units_per_em for regular usage
-    pub fn tess_glyph(
+    pub fn tess_glyph<T>(
         self,
         stroke: Option<f32>,
         scale: f32,
-        atlas: &mut TextAtlas,
+        atlas: &mut T,
         image: &mut Image,
         entry: GlyphEntry,
-    ) -> Option<(IRect, Vec2)> {
+    ) -> Option<(IRect, Vec2)>
+    where
+        T: Deref<Target = TextAtlas> + DerefMut,
+    {
         let image_width = image.width();
         let image_height = image.height();
         let paint = Paint {

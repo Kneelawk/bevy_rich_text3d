@@ -4,7 +4,7 @@ use bevy::{
     math::{Rect, Vec2},
     mesh::{Indices, Mesh, VertexAttributeValues},
 };
-
+use bevy::asset::AssetMut;
 use crate::{
     export::{MeshExportCache, MeshExportCacheData, TextMeshFaceCategory},
     layers::Layer,
@@ -42,7 +42,7 @@ fn corners(rect: Rect) -> [[f32; 2]; 4] {
 }
 
 pub(crate) struct ExtractedMesh<'t> {
-    pub mesh: &'t mut Mesh,
+    pub mesh: AssetMut<'t, Mesh>,
     pub positions: Vec<[f32; 3]>,
     pub normals: Vec<[f32; 3]>,
     pub uv0: Vec<[f32; 2]>,
@@ -55,7 +55,7 @@ pub(crate) struct ExtractedMesh<'t> {
 
 impl<'t> ExtractedMesh<'t> {
     pub fn new(
-        mesh: &'t mut Mesh,
+        mut mesh: AssetMut<'t, Mesh>,
         sort_buffer: &'t mut Vec<(Layer, [u16; 6])>,
         style: &Text3dStyling,
     ) -> Self {
@@ -63,7 +63,7 @@ impl<'t> ExtractedMesh<'t> {
         let positions = recycle_mesh!(mesh, ATTRIBUTE_POSITION, Float32x3);
         let normals = recycle_mesh!(mesh, ATTRIBUTE_NORMAL, Float32x3);
         let uv0 = recycle_mesh!(mesh, ATTRIBUTE_UV_0, Float32x2);
-        let exports = style.export.init_cache(mesh);
+        let exports = style.export.init_cache(&mut mesh);
         let colors = recycle_mesh!(mesh, ATTRIBUTE_COLOR, Float32x4);
 
         let mut indices = if let Some(Indices::U16(indices)) = mesh.remove_indices() {

@@ -54,7 +54,7 @@ impl Text3d {
     ///
     /// # Example
     ///
-    /// ```
+    /// ```md
     /// "Deals **{blue:{damage_number}}** {red:fire} damage to the enemy."
     /// ```
     ///

@@ -1,3 +1,4 @@
+use bevy::asset::AssetMut;
 use bevy::{
     asset::{AssetId, Assets, RenderAssetUsages},
     ecs::{
@@ -10,6 +11,7 @@ use bevy::{
     mesh::{Indices, Mesh, Mesh2d, Mesh3d, PrimitiveTopology, VertexAttributeValues},
 };
 use cosmic_text::{Attrs, Buffer, Family, FontSystem, LayoutGlyph, Metrics, Shaping, Weight, Wrap};
+use std::ops::{Deref, DerefMut};
 use std::{mem, num::NonZero};
 use ttf_parser::{Face, GlyphId};
 
@@ -38,7 +40,7 @@ fn get_mesh<'t>(
     mesh2d: &mut Option<Mut<Mesh2d>>,
     mesh3d: &mut Option<Mut<Mesh3d>>,
     meshes: &'t mut Assets<Mesh>,
-) -> Option<&'t mut Mesh> {
+) -> Option<AssetMut<'t, Mesh>> {
     let mut id = mesh2d
         .as_ref()
         .map(|x| x.id())
@@ -105,7 +107,7 @@ pub fn text_render(
     'main: for (text, bounds, styling, atlas, mut mesh2d, mut mesh3d, mut output) in
         text_query.iter_mut()
     {
-        let Some(atlas) = atlases.get_mut(atlas.0.id()) else {
+        let Some(mut atlas) = atlases.get_mut(atlas.0.id()) else {
             continue;
         };
 
@@ -154,7 +156,7 @@ pub fn text_render(
                     continue;
                 }
 
-                let Some(mesh) = get_mesh(&mut mesh2d, &mut mesh3d, &mut meshes) else {
+                let Some(mut mesh) = get_mesh(&mut mesh2d, &mut mesh3d, &mut meshes) else {
                     continue;
                 };
 
@@ -181,12 +183,11 @@ pub fn text_render(
         } else {
             bounds.width
         };
-        buffer.set_wrap(font_system, Wrap::WordOrGlyph);
-        buffer.set_size(font_system, Some(width_limit), None);
-        buffer.set_tab_width(font_system, styling.tab_width);
+        buffer.set_wrap(Wrap::WordOrGlyph);
+        buffer.set_size(Some(width_limit), None);
+        buffer.set_tab_width(styling.tab_width);
 
         buffer.set_rich_text(
-            font_system,
             text.segments
                 .iter()
                 .enumerate()
@@ -241,7 +242,7 @@ pub fn text_render(
 
         // Validated before so should always work.
         if let Some(im) = images.get_mut(atlas.image.id()) {
-            mem::swap(image, im);
+            mem::swap(image, im.into_inner());
         };
 
         for run in buffer.layout_runs() {
@@ -280,7 +281,7 @@ pub fn text_render(
                                 font_system,
                                 scale_factor,
                                 &styling,
-                                atlas,
+                                &mut atlas,
                                 image,
                                 glyph,
                                 attrs,
@@ -318,7 +319,8 @@ pub fn text_render(
                             let Some(emoji_image) = images.get(id) else {
                                 continue;
                             };
-                            let Some(pixel_rect) = get_atlas_emoji(atlas, id, image, emoji_image)
+                            let Some(pixel_rect) =
+                                get_atlas_emoji(&mut atlas, id, image, emoji_image)
                             else {
                                 continue;
                             };
@@ -381,7 +383,7 @@ pub fn text_render(
                                 font_system,
                                 glyph.font_id,
                                 scale_factor,
-                                atlas,
+                                &mut atlas,
                                 image,
                                 attrs,
                                 &styling,
@@ -464,7 +466,7 @@ pub fn text_render(
         mesh.pixel_to_uv(image);
 
         if let Some(im) = images.get_mut(atlas.image.id()) {
-            mem::swap(image, im);
+            mem::swap(image, im.into_inner());
         };
         output.initialized = true;
     }
@@ -474,7 +476,7 @@ fn get_atlas_rect(
     font_system: &mut FontSystem,
     scale_factor: f32,
     styling: &Text3dStyling,
-    atlas: &mut TextAtlas,
+    atlas: &mut AssetMut<TextAtlas>,
     image: &mut Image,
     glyph: &LayoutGlyph,
     attrs: &SegmentStyle,
@@ -515,7 +517,7 @@ fn get_atlas_rect(
 }
 
 fn get_atlas_emoji(
-    atlas: &mut TextAtlas,
+    atlas: &mut AssetMut<TextAtlas>,
     id: AssetId<Image>,
     atlas_image: &mut Image,
     emoji_image: &Image,
@@ -553,16 +555,19 @@ fn get_atlas_emoji(
     Some(rect.as_rect())
 }
 
-pub(crate) fn cache_glyph(
+pub(crate) fn cache_glyph<T>(
     scale_factor: f32,
-    atlas: &mut TextAtlas,
+    atlas: &mut T,
     image: &mut Image,
     glyph: &cosmic_text::LayoutGlyph,
     stroke: Option<NonZero<u32>>,
     stroke_join: StrokeJoin,
     weight: Weight,
     face: Face,
-) -> Option<(IRect, Vec2)> {
+) -> Option<(IRect, Vec2)>
+where
+    T: Deref<Target = TextAtlas> + DerefMut,
+{
     let unit_per_em = face.units_per_em() as f32;
     let entry = GlyphEntry::Glyph {
         font: glyph.font_id,

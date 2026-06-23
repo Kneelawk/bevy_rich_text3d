@@ -11,7 +11,7 @@ use bevy::{
     mesh::{Mesh3d, Meshable},
     pbr::{MeshMaterial3d, StandardMaterial},
     prelude::{Commands, Mesh, Plane3d, Projection, ResMut, Transform},
-    render::alpha::AlphaMode,
+    material::AlphaMode,
     DefaultPlugins,
 };
 use bevy_rich_text3d::{Text3d, Text3dPlugin, Text3dStyling, TextAtlas};

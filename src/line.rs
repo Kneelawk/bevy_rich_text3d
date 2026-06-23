@@ -4,6 +4,7 @@ use bevy::{
     image::Image,
     math::{Rect, Vec2},
 };
+use bevy::asset::AssetMut;
 use cosmic_text::{fontdb::ID, FontSystem, LayoutGlyph};
 use ttf_parser::Face;
 
@@ -225,7 +226,7 @@ impl LineMode {
         font_system: &mut FontSystem,
         font: ID,
         scale_factor: f32,
-        atlas: &mut TextAtlas,
+        atlas: &mut AssetMut<TextAtlas>,
         image: &mut Image,
         attrs: &SegmentStyle,
         style: &Text3dStyling,
@@ -270,7 +271,7 @@ impl LineMode {
         entry: GlyphEntry,
         size: f32,
         scale_factor: f32,
-        atlas: &mut TextAtlas,
+        atlas: &mut AssetMut<TextAtlas>,
         image: &mut Image,
         stroke: Option<NonZero<u32>>,
         face: Face,

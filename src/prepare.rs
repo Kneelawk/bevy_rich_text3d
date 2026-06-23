@@ -143,7 +143,6 @@ impl TextRenderer {
                 for (str, style) in workload {
                     let mut buffer = Buffer::new(font_system, Metrics::new(style.size, style.size));
                     buffer.set_text(
-                        font_system,
                         str.as_ref(),
                         &style.as_attrs(),
                         Shaping::Advanced,
@@ -161,7 +160,7 @@ impl TextRenderer {
                                 };
                                 cache_glyph(
                                     scale_factor,
-                                    &mut atlas,
+                                    &mut &mut atlas,
                                     &mut image,
                                     glyph,
                                     stroke,
