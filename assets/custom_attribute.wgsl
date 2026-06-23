@@ -50,7 +50,7 @@ struct VertexOutput1 {
 #ifdef VISIBILITY_RANGE_DITHER
     @location(7) @interpolate(flat) visibility_range_dither: i32,
 #endif
-    @location(666) text_attribute: vec4<f32>,
+    @location(30) text_attribute: vec4<f32>,
 }
 @vertex
 fn vertex(vertex: Vertex) -> VertexOutput1 {
